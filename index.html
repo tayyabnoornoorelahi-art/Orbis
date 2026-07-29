@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orbis.Nft — Beyond Earth</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Condiment&display=swap" rel="stylesheet" />
+    <!-- Lucide Icons (CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* ----- reset / base ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html,
+        body {
+            height: 100%;
+            background: #010828;
+            font-family: 'Courier New', monospace;
+            color: #EFF4FF;
+        }
+
+        /* ----- liquid glass (global) ----- */
+        .liquid-glass {
+            background: rgba(255, 255, 255, 0.01);
+            background-blend-mode: luminosity;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: none;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .liquid-glass::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1.4px;
+            background: linear-gradient(180deg,
+                    rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.15) 20%,
+                    rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0) 60%,
+                    rgba(255, 255, 255, 0.15) 80%, rgba(255, 255, 255, 0.45) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* ----- texture overlay (fixed) ----- */
+        #texture-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            pointer-events: none;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDQwIDQwIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz48L3N2Zz4=');
+            background-size: 80px 80px;
+            mix-blend-mode: lighten;
+            opacity: 0.6;
+        }
+
+        /* ----- helper: responsive video container (square) ----- */
+        .video-square {
+            position: relative;
+            padding-bottom: 100%;
+            width: 100%;
+            overflow: hidden;
+            border-radius: 24px;
+        }
+        .video-square video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ----- clip rounded bottom ----- */
+        .rounded-b-section {
+            border-bottom-left-radius: 32px;
+            border-bottom-right-radius: 32px;
+            overflow: hidden;
+        }
+
+        /* ----- typography utilities ----- */
+        .font-anton {
+            font-family: 'Anton', sans-serif;
+        }
+        .font-condiment {
+            font-family: 'Condiment', cursive;
+        }
+        .font-mono {
+            font-family: 'Courier New', monospace;
+        }
+        .text-cream {
+            color: #EFF4FF;
+        }
+        .text-neon {
+            color: #6FFF00;
+        }
+        .bg-neon {
+            background-color: #6FFF00;
+        }
+        .bg-dark {
+            background: #010828;
+        }
+        .mix-blend-exclusion {
+            mix-blend-mode: exclusion;
+        }
+        .opacity-10 {
+            opacity: 0.1;
+        }
+        .opacity-90 {
+            opacity: 0.9;
+        }
+        .tracking-wide {
+            letter-spacing: 0.05em;
+        }
+        .uppercase {
+            text-transform: uppercase;
+        }
+        .normal-case {
+            text-transform: none;
+        }
+        .relative {
+            position: relative;
+        }
+        .absolute {
+            position: absolute;
+        }
+        .fixed {
+            position: fixed;
+        }
+        .inset-0 {
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+        }
+        .top-0 {
+            top: 0;
+        }
+        .left-0 {
+            left: 0;
+        }
+        .right-0 {
+            right: 0;
+        }
+        .bottom-0 {
+            bottom: 0;
+        }
+        .z-10 {
+            z-index: 10;
+        }
+        .z-20 {
+            z-index: 20;
+        }
+        .z-30 {
+            z-index: 30;
+        }
+        .z-50 {
+            z-index: 50;
+        }
+        .flex {
+            display: flex;
+        }
+        .grid {
+            display: grid;
+        }
+        .block {
+            display: block;
+        }
+        .hidden {
+            display: none;
+        }
+        .inline-block {
+            display: inline-block;
+        }
+        .items-center {
+            align-items: center;
+        }
+        .justify-between {
+            justify-content: space-between;
+        }
+        .justify-center {
+            justify-content: center;
+        }
+        .flex-col {
+            flex-direction: column;
+        }
+        .flex-row {
+            flex-direction: row;
+        }
+        .flex-wrap {
+            flex-wrap: wrap;
+        }
+        .gap-4 {
+            gap: 1rem;
+        }
+        .gap-6 {
+            gap: 1.5rem;
+        }
+        .gap-8 {
+            gap: 2rem;
+        }
+        .gap-12 {
+            gap: 3rem;
+        }
+        .w-full {
+            width: 100%;
+        }
+        .h-auto {
+            height: auto;
+        }
+        .h-full {
+            height: 100%;
+        }
+        .min-h-screen {
+            min-height: 100vh;
+        }
+        .max-w-\[1831px\] {
+            max-width: 1831px;
+        }
+        .mx-auto {
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .px-4 {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        .px-5 {
+            padding-left: 1.25rem;
+            padding-right: 1.25rem;
+        }
+        .px-6 {
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+        }
+        .px-8 {
+            padding-left: 2rem;
+            padding-right: 2rem;
+        }
+        .py-3 {
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+        }
+        .py-4 {
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+        .py-6 {
+            padding-top: 1.5rem;
+            padding-bottom: 1.5rem;
+        }
+        .py-8 {
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+        .py-12 {
+            padding-top: 3rem;
+            padding-bottom: 3rem;
+        }
+        .py-16 {
+            padding-top: 4rem;
+            padding-bottom: 4rem;
+        }
+        .py-20 {
+            padding-top: 5rem;
+            padding-bottom: 5rem;
+        }
+        .py-24 {
+            padding-top: 6rem;
+            padding-bottom: 6rem;
+        }
+        .pt-24 {
+            padding-top: 6rem;
+        }
+        .pb-24 {
+            padding-bottom: 6rem;
+        }
+        .mt-4 {
+            margin-top: 1rem;
+        }
+        .mt-8 {
+            margin-top: 2rem;
+        }
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+        .mb-8 {
+            margin-bottom: 2rem;
+        }
+        .mb-12 {
+            margin-bottom: 3rem;
+        }
+        .ml-12 {
+            margin-left: 3rem;
+        }
+        .ml-24 {
+            margin-left: 6rem;
+        }
+        .ml-32 {
+            margin-left: 8rem;
+        }
+        .text-left {
+            text-align: left;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-\[11px\] {
+            font-size: 11px;
+        }
+        .text-\[16px\] {
+            font-size: 16px;
+        }
+        .text-\[40px\] {
+            font-size: 40px;
+        }
+        .text-\[60px\] {
+            font-size: 60px;
+        }
+        .text-\[75px\] {
+            font-size: 75px;
+        }
+        .text-\[90px\] {
+            font-size: 90px;
+        }
+        .text-\[32px\] {
+            font-size: 32px;
+        }
+        .text-\[24px\] {
+            font-size: 24px;
+        }
+        .text-\[48px\] {
+            font-size: 48px;
+        }
+        .text-\[36px\] {
+            font-size: 36px;
+        }
+        .text-\[68px\] {
+            font-size: 68px;
+        }
+        .text-\[20px\] {
+            font-size: 20px;
+        }
+        .text-\[17px\] {
+            font-size: 17px;
+        }
+        .text-\[14px\] {
+            font-size: 14px;
+        }
+        .text-\[13px\] {
+            font-size: 13px;
+        }
+        .font-normal {
+            font-weight: 400;
+        }
+        .leading-\[1\] {
+            line-height: 1;
+        }
+        .leading-\[1\.05\] {
+            line-height: 1.05;
+        }
+        .rounded-\[28px\] {
+            border-radius: 28px;
+        }
+        .rounded-\[32px\] {
+            border-radius: 32px;
+        }
+        .rounded-\[24px\] {
+            border-radius: 24px;
+        }
+        .rounded-\[20px\] {
+            border-radius: 20px;
+        }
+        .rounded-\[1rem\] {
+            border-radius: 1rem;
+        }
+        .rounded-\[0\.5rem\] {
+            border-radius: 0.5rem;
+        }
+        .rounded-\[1\.25rem\] {
+            border-radius: 1.25rem;
+        }
+        .border-b {
+            border-bottom-width: 1px;
+        }
+        .border-white\/10 {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .shadow-lg {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .shadow-purple-500\/50 {
+            box-shadow: 0 0 15px rgba(123, 58, 237, 0.5);
+        }
+        .hover\:scale-110:hover {
+            transform: scale(1.1);
+        }
+        .hover\:bg-white\/10:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .hover\:text-neon:hover {
+            color: #6FFF00;
+        }
+        .transition {
+            transition: all 0.2s ease;
+        }
+        .transition-colors {
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .transition-transform {
+            transition: transform 0.2s;
+        }
+        .object-cover {
+            object-fit: cover;
+        }
+        .object-contain {
+            object-fit: contain;
+        }
+        .overflow-hidden {
+            overflow: hidden;
+        }
+        .pointer-events-none {
+            pointer-events: none;
+        }
+        .-rotate-1 {
+            transform: rotate(-1deg);
+        }
+        .border-0 {
+            border: 0;
+        }
+        .shadow-2xl {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .w-\[56px\] {
+            width: 56px;
+        }
+        .h-\[56px\] {
+            height: 56px;
+        }
+        .w-\[48px\] {
+            width: 48px;
+        }
+        .h-\[48px\] {
+            height: 48px;
+        }
+        .w-\[20px\] {
+            width: 20px;
+        }
+        .h-\[20px\] {
+            height: 20px;
+        }
+        .gap-2 {
+            gap: 0.5rem;
+        }
+        .gap-3 {
+            gap: 0.75rem;
+        }
+        .gap-4 {
+            gap: 1rem;
+        }
+
+        /* responsive overrides */
+        @media (min-width: 640px) {
+            .sm\:text-\[60px\] {
+                font-size: 60px;
+            }
+            .sm\:text-\[48px\] {
+                font-size: 48px;
+            }
+            .sm\:text-\[36px\] {
+                font-size: 36px;
+            }
+            .sm\:text-\[68px\] {
+                font-size: 68px;
+            }
+            .sm\:text-\[32px\] {
+                font-size: 32px;
+            }
+            .sm\:text-\[20px\] {
+                font-size: 20px;
+            }
+            .sm\:text-\[14px\] {
+                font-size: 14px;
+            }
+            .sm\:text-\[16px\] {
+                font-size: 16px;
+            }
+            .sm\:leading-\[1\] {
+                line-height: 1;
+            }
+            .sm\:px-8 {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+            .sm\:py-8 {
+                padding-top: 2rem;
+                padding-bottom: 2rem;
+            }
+            .sm\:py-12 {
+                padding-top: 3rem;
+                padding-bottom: 3rem;
+            }
+            .sm\:py-16 {
+                padding-top: 4rem;
+                padding-bottom: 4rem;
+            }
+            .sm\:ml-12 {
+                margin-left: 3rem;
+            }
+            .sm\:ml-24 {
+                margin-left: 6rem;
+            }
+            .sm\:ml-32 {
+                margin-left: 8rem;
+            }
+            .sm\:flex-row {
+                flex-direction: row;
+            }
+            .sm\:hidden {
+                display: none;
+            }
+            .sm\:block {
+                display: block;
+            }
+            .sm\:grid-cols-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .sm\:gap-6 {
+                gap: 1.5rem;
+            }
+            .sm\:mb-12 {
+                margin-bottom: 3rem;
+            }
+            .sm\:pr-\[20\%\] {
+                padding-right: 20%;
+            }
+            .sm\:pl-\[15\%\] {
+                padding-left: 15%;
+            }
+            .sm\:w-\[14\.375rem\] {
+                width: 14.375rem;
+            }
+            .sm\:h-\[4\.375rem\] {
+                height: 4.375rem;
+            }
+            .sm\:bottom-\[20\%\] {
+                bottom: 20%;
+            }
+            .sm\:left-\[8\%\] {
+                left: 8%;
+            }
+        }
+        @media (min-width: 768px) {
+            .md\:text-\[75px\] {
+                font-size: 75px;
+            }
+            .md\:text-\[60px\] {
+                font-size: 60px;
+            }
+            .md\:text-\[48px\] {
+                font-size: 48px;
+            }
+            .md\:text-\[68px\] {
+                font-size: 68px;
+            }
+            .md\:text-\[36px\] {
+                font-size: 36px;
+            }
+            .md\:text-\[32px\] {
+                font-size: 32px;
+            }
+            .md\:text-\[20px\] {
+                font-size: 20px;
+            }
+            .md\:text-\[16px\] {
+                font-size: 16px;
+            }
+            .md\:text-\[14px\] {
+                font-size: 14px;
+            }
+            .md\:leading-\[1\] {
+                line-height: 1;
+            }
+            .md\:px-10 {
+                padding-left: 2.5rem;
+                padding-right: 2.5rem;
+            }
+            .md\:py-16 {
+                padding-top: 4rem;
+                padding-bottom: 4rem;
+            }
+            .md\:py-20 {
+                padding-top: 5rem;
+                padding-bottom: 5rem;
+            }
+            .md\:ml-24 {
+                margin-left: 6rem;
+            }
+            .md\:ml-32 {
+                margin-left: 8rem;
+            }
+            .md\:flex-row {
+                flex-direction: row;
+            }
+            .md\:grid-cols-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .md\:gap-8 {
+                gap: 2rem;
+            }
+            .md\:mb-16 {
+                margin-bottom: 4rem;
+            }
+            .md\:w-\[10\.78125rem\] {
+                width: 10.78125rem;
+            }
+            .md\:h-\[3\.375rem\] {
+                height: 3.375rem;
+            }
+            .md\:bottom-\[16\%\] {
+                bottom: 16%;
+            }
+        }
+        @media (min-width: 1024px) {
+            .lg\:text-\[90px\] {
+                font-size: 90px;
+            }
+            .lg\:text-\[60px\] {
+                font-size: 60px;
+            }
+            .lg\:text-\[48px\] {
+                font-size: 48px;
+            }
+            .lg\:text-\[68px\] {
+                font-size: 68px;
+            }
+            .lg\:text-\[36px\] {
+                font-size: 36px;
+            }
+            .lg\:text-\[32px\] {
+                font-size: 32px;
+            }
+            .lg\:text-\[20px\] {
+                font-size: 20px;
+            }
+            .lg\:text-\[16px\] {
+                font-size: 16px;
+            }
+            .lg\:text-\[14px\] {
+                font-size: 14px;
+            }
+            .lg\:leading-\[1\] {
+                line-height: 1;
+            }
+            .lg\:px-12 {
+                padding-left: 3rem;
+                padding-right: 3rem;
+            }
+            .lg\:py-20 {
+                padding-top: 5rem;
+                padding-bottom: 5rem;
+            }
+            .lg\:py-24 {
+                padding-top: 6rem;
+                padding-bottom: 6rem;
+            }
+            .lg\:ml-32 {
+                margin-left: 8rem;
+            }
+            .lg\:block {
+                display: block;
+            }
+            .lg\:flex {
+                display: flex;
+            }
+            .lg\:hidden {
+                display: none;
+            }
+            .lg\:grid-cols-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .lg\:gap-8 {
+                gap: 2rem;
+            }
+            .lg\:mb-20 {
+                margin-bottom: 5rem;
+            }
+            .lg\:pr-\[20\%\] {
+                padding-right: 20%;
+            }
+            .lg\:pl-\[15\%\] {
+                padding-left: 15%;
+            }
+            .lg\:w-\[16\.77rem\] {
+                width: 16.77rem;
+            }
+            .lg\:h-\[5\.25rem\] {
+                height: 5.25rem;
+            }
+            .lg\:bottom-\[12\%\] {
+                bottom: 12%;
+            }
+            .lg\:left-\[8\%\] {
+                left: 8%;
+            }
+            .lg\:rounded-\[1\.25rem\] {
+                border-radius: 1.25rem;
+            }
+            .lg\:text-left {
+                text-align: left;
+            }
+        }
+
+        /* Condiment responsive sizes */
+        .text-condiment-hero {
+            font-size: 24px;
+        }
+        @media (min-width: 640px) {
+            .text-condiment-hero {
+                font-size: 32px;
+            }
+        }
+        @media (min-width: 768px) {
+            .text-condiment-hero {
+                font-size: 40px;
+            }
+        }
+        @media (min-width: 1024px) {
+            .text-condiment-hero {
+                font-size: 48px;
+            }
+        }
+
+        .text-condiment-about {
+            font-size: 36px;
+        }
+        @media (min-width: 640px) {
+            .text-condiment-about {
+                font-size: 48px;
+            }
+        }
+        @media (min-width: 768px) {
+            .text-condiment-about {
+                font-size: 60px;
+            }
+        }
+        @media (min-width: 1024px) {
+            .text-condiment-about {
+                font-size: 68px;
+            }
+        }
+
+        .text-condiment-cta {
+            font-size: 17px;
+        }
+        @media (min-width: 640px) {
+            .text-condiment-cta {
+                font-size: 32px;
+            }
+        }
+        @media (min-width: 768px) {
+            .text-condiment-cta {
+                font-size: 48px;
+            }
+        }
+        @media (min-width: 1024px) {
+            .text-condiment-cta {
+                font-size: 68px;
+            }
+        }
+
+        /* Button size utilities for CTA social */
+        .btn-cta {
+            width: 14vw;
+            height: 4.2vw;
+        }
+        @media (min-width: 640px) {
+            .btn-cta {
+                width: 14.375rem;
+                height: 4.375rem;
+            }
+        }
+        @media (min-width: 768px) {
+            .btn-cta {
+                width: 10.78125rem;
+                height: 3.375rem;
+            }
+        }
+        @media (min-width: 1024px) {
+            .btn-cta {
+                width: 16.77rem;
+                height: 5.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- texture overlay -->
+    <div id="texture-overlay"></div>
+
+    <!-- ─── SECTION 1: HERO ─────────────────────────────────────────── -->
+    <section class="relative min-h-screen w-full rounded-b-section overflow-hidden">
+        <!-- video background -->
+        <video class="absolute inset-0 w-full h-full object-cover" autoplay loop muted playsinline>
+            <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260331_045634_e1c98c76-1265-4f5c-882a-4276f2080894.mp4" type="video/mp4" />
+        </video>
+
+        <!-- content container -->
+        <div class="relative z-10 max-w-[1831px] mx-auto px-4 sm:px-8 md:px-10 lg:px-12 min-h-screen flex flex-col justify-between py-8 sm:py-12 md:py-16">
+
+            <!-- top row: logo + nav + social (desktop) -->
+            <div class="flex items-center justify-between w-full">
+                <div class="font-anton text-[16px] uppercase tracking-wide text-cream">Orbis.Nft</div>
+
+                <!-- nav (desktop) -->
+                <nav class="hidden lg:flex liquid-glass rounded-[28px] px-[52px] py-[24px] gap-6 font-anton text-[13px] uppercase">
+                    <a href="#" class="hover:text-neon transition-colors">Homepage</a>
+                    <a href="#" class="hover:text-neon transition-colors">Gallery</a>
+                    <a href="#" class="hover:text-neon transition-colors">Buy NFT</a>
+                    <a href="#" class="hover:text-neon transition-colors">FAQ</a>
+                    <a href="#" class="hover:text-neon transition-colors">Contact</a>
+                </nav>
+
+                <!-- social desktop -->
+                <div class="hidden lg:flex flex-col gap-3">
+                    <button class="w-[56px] h-[56px] liquid-glass rounded-[1rem] flex items-center justify-center hover:bg-white/10 transition" aria-label="Mail">
+                        <i data-lucide="mail" class="w-[20px] h-[20px] text-cream"></i>
+                    </button>
+                    <button class="w-[56px] h-[56px] liquid-glass rounded-[1rem] flex items-center justify-center hover:bg-white/10 transition" aria-label="Twitter">
+                        <i data-lucide="twitter" class="w-[20px] h-[20px] text-cream"></i>
+                    </button>
+                    <button class="w-[56px] h-[56px] liquid-glass rounded-[1rem] flex items-center justify-center hover:bg-white/10 transition" aria-label="Github">
+                        <i data-lucide="github" class="w-[20px] h-[20px] text-cream"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- hero heading block -->
+            <div class="relative mt-8 lg:mt-0">
+                <div class="lg:ml-32 max-w-[780px]">
+                    <h1 class="font-anton uppercase text-[40px] sm:text-[60px] md:text-[75px] lg:text-[90px] leading-[1.05] sm:leading-[1] md:leading-[1] lg:leading-[1] text-cream">
+                        <span class="block">Beyond earth</span>
+                        <span class="block">and ( its ) familiar boundaries</span>
+                    </h1>
+                    <!-- cursive accent overlay -->
+                    <div class="absolute top-0 right-0 lg:right-[-2rem] -rotate-1 text-condiment-hero font-condiment text-neon mix-blend-exclusion opacity-90 normal-case">
+                        Nft collection
+                    </div>
+                </div>
+
+                <!-- social mobile (below heading) -->
+                <div class="lg:hidden flex justify-center mt-8 gap-4">
+                    <button class="w-[56px] h-[56px] liquid-glass rounded-[1rem] flex items-center justify-center hover:bg-white/10 transition" aria-label="Mail">
+                        <i data-lucide="mail" class="w-[20px] h-[20px] text-cream"></i>
+                    </button>
+                    <button class="w-[56px] h-[56px] liquid-glass rounded-[1rem] flex items-center justify-center hover:bg-white/10 transition" aria-label="Twitter">
+                        <i data-lucide="twitter" class="w-[20px] h-[20px] text-cream"></i>
+                    </button>
+                    <button class="w-[56px] h-[56px] liquid-glass rounded-[1rem] flex items-center justify-center hover:bg-white/10 transition" aria-label="Github">
+                        <i data-lucide="github" class="w-[20px] h-[20px] text-cream"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div></div> <!-- spacer -->
+        </div>
+    </section>
+
+    <!-- ─── SECTION 2: ABOUT ────────────────────────────────────────── -->
+    <section class="relative min-h-screen w-full overflow-hidden">
+        <video class="absolute inset-0 w-full h-full object-cover" autoplay loop muted playsinline>
+            <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260331_151551_992053d1-3d3e-4b8c-abac-45f22158f411.mp4" type="video/mp4" />
+        </video>
+
+        <div class="relative z-10 max-w-[1831px] mx-auto px-4 sm:px-8 md:px-10 lg:px-12 min-h-screen flex flex-col justify-center py-16 sm:py-20 md:py-24">
+
+            <!-- top row -->
+            <div class="flex flex-col md:flex-row justify-between items-start gap-8 md:gap-12">
+                <div class="relative">
+                    <h2 class="font-anton uppercase text-[32px] sm:text-[48px] md:text-[60px] lg:text-[60px] leading-[1] text-cream">
+                        <span class="block">Hello!</span>
+                        <span class="block">I'm orbis</span>
+                    </h2>
+                    <!-- cursive "Orbis" overlay -->
+                    <span class="absolute bottom-0 right-0 translate-x-1/4 translate-y-1/4 -rotate-1 text-condiment-about font-condiment text-neon mix-blend-exclusion opacity-90 normal-case">
+                        Orbis
+                    </span>
+                </div>
+                <p class="font-mono uppercase text-[14px] sm:text-[16px] text-cream max-w-[266px] tracking-wide">
+                    A digital object fixed beyond time and place. An exploration of distance, form, and silence in space
+                </p>
+            </div>
+
+            <!-- bottom row: decorative paragraphs (opacity-10) -->
+            <div class="flex flex-row justify-between mt-12 sm:mt-16 md:mt-20">
+                <div class="flex flex-col gap-4 text-[14px] sm:text-[16px] opacity-10 font-mono uppercase tracking-wide">
+                    <p>A digital object fixed beyond time and place.</p>
+                    <p>An exploration of distance, form, and silence in space</p>
+                </div>
+                <div class="hidden lg:flex flex-col gap-4 text-[14px] sm:text-[16px] opacity-10 font-mono uppercase tracking-wide">
+                    <p>A digital object fixed beyond time and place.</p>
+                    <p>An exploration of distance, form, and silence in space</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── SECTION 3: NFT COLLECTION GRID ──────────────────────────── -->
+    <section class="relative w-full bg-dark py-16 sm:py-20 md:py-24">
+        <div class="max-w-[1831px] mx-auto px-4 sm:px-8 md:px-10 lg:px-12">
+
+            <!-- header row -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 mb-12 md:mb-16 lg:mb-20">
+                <div>
+                    <h2 class="font-anton uppercase text-[32px] sm:text-[48px] md:text-[60px] lg:text-[60px] leading-[1] text-cream">
+                        <span class="block">Collection of</span>
+                        <span class="block ml-12 sm:ml-24 md:ml-32">
+                            <span class="font-condiment text-neon mix-blend-exclusion normal-case">Space</span>
+                            <span class="font-anton"> objects</span>
+                        </span>
+                    </h2>
+                </div>
+                <div class="text-right">
+                    <div class="font-anton uppercase text-cream">
+                        <span class="text-[32px] sm:text-[48px] md:text-[60px] lg:text-[60px]">SEE</span>
+                        <span class="block text-[20px] sm:text-[32px] md:text-[36px] lg:text-[36px] leading-[1]">ALL</span>
+                        <span class="block text-[20px] sm:text-[32px] md:text-[36px] lg:text-[36px] leading-[1]">CREATORS</span>
+                    </div>
+                    <div class="bg-neon h-[6px] sm:h-[8px] md:h-[10px] w-full mt-2"></div>
+                </div>
+            </div>
+
+            <!-- NFT card grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+
+                <!-- Card 1 -->
+                <div class="liquid-glass rounded-[32px] p-[18px] hover:bg-white/10 transition">
+                    <div class="video-square relative">
+                        <video autoplay loop muted playsinline>
+                            <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260331_053923_22c0a6a5-313c-474c-85ff-3b50d25e944a.mp4" type="video/mp4" />
+                        </video>
+                    </div>
+                    <div class="relative mt-4">
+                        <div class="liquid-glass rounded-[20px] px-5 py-4 flex items-center justify-between">
+                            <div>
+                                <div class="text-[11px] text-cream/70 uppercase font-mono tracking-wide">RARITY SCORE:</div>
+                                <div class="text-[16px] text-cream font-anton">8.7/10</div>
+                            </div>
+                            <button class="w-[48px] h-[48px] rounded-full bg-gradient-to-br from-[#b724ff] to-[#7c3aed] flex items-center justify-center shadow-lg shadow-purple-500/50 hover:scale-110 transition-transform">
+                                <i data-lucide="chevron-right" class="w-5 h-5 text-white"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="liquid-glass rounded-[32px] p-[18px] hover:bg-white/10 transition">
+                    <div class="video-square relative">
+                        <video autoplay loop muted playsinline>
+                            <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260331_054411_511c1b7a-fb2f-42ef-bf6c-32c0b1a06e79.mp4" type="video/mp4" />
+                        </video>
+                    </div>
+                    <div class="relative mt-4">
+                        <div class="liquid-glass rounded-[20px] px-5 py-4 flex items-center justify-between">
+                            <div>
+                                <div class="text-[11px] text-cream/70 uppercase font-mono tracking-wide">RARITY SCORE:</div>
+                                <div class="text-[16px] text-cream font-anton">9/10</div>
+                            </div>
+                            <button class="w-[48px] h-[48px] rounded-full bg-gradient-to-br from-[#b724ff] to-[#7c3aed] flex items-center justify-center shadow-lg shadow-purple-500/50 hover:scale-110 transition-transform">
+                                <i data-lucide="chevron-right" class="w-5 h-5 text-white"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="liquid-glass rounded-[32px] p-[18px] hover:bg-white/10 transition">
+                    <div class="video-square relative">
+                        <video autoplay loop muted playsinline>
+                            <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260331_055427_ac7035b5-9f3b-4289-86fc-941b2432317d.mp4" type="video/mp4" />
+                        </video>
+                    </div>
+                    <div class="relative mt-4">
+                        <div class="liquid-glass rounded-[20px] px-5 py-4 flex items-center justify-between">
+                            <div>
+                                <div class="text-[11px] text-cream/70 uppercase font-mono tracking-wide">RARITY SCORE:</div>
+                                <div class="text-[16px] text-cream font-anton">8.2/10</div>
+                            </div>
+                            <button class="w-[48px] h-[48px] rounded-full bg-gradient-to-br from-[#b724ff] to-[#7c3aed] flex items-center justify-center shadow-lg shadow-purple-500/50 hover:scale-110 transition-transform">
+                                <i data-lucide="chevron-right" class="w-5 h-5 text-white"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── SECTION 4: CTA ───────────────────────────────────────────── -->
+    <section class="relative w-full overflow-hidden">
+        <!-- video (w-full, h-auto, native aspect) -->
+        <video class="w-full h-auto block" autoplay loop muted playsinline>
+            <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260331_055729_72d66327-b59e-4ae9-bb70-de6ccb5ecdb0.mp4" type="video/mp4" />
+        </video>
+
+        <!-- text content (absolute over video) -->
+        <div class="absolute inset-0 flex items-center justify-center">
+            <div class="max-w-[1831px] mx-auto w-full px-4 sm:px-8 md:px-10 lg:px-12 relative">
+                <!-- right-aligned heading block -->
+                <div class="text-right lg:pr-[20%] lg:pl-[15%] relative">
+                    <!-- "Go beyond" cursive (top-left of block) -->
+                    <div class="absolute top-0 left-0 -translate-y-1/2 text-condiment-cta font-condiment text-neon mix-blend-exclusion opacity-90 normal-case">
+                        Go beyond
+                    </div>
+
+                    <div class="font-anton uppercase text-cream leading-[1]">
+                        <div class="text-[16px] sm:text-[32px] md:text-[48px] lg:text-[60px] mb-4 sm:mb-8 md:mb-12">JOIN US.</div>
+                        <div class="text-[16px] sm:text-[32px] md:text-[48px] lg:text-[60px]">REVEAL WHAT'S HIDDEN.</div>
+                        <div class="text-[16px] sm:text-[32px] md:text-[48px] lg:text-[60px]">DEFINE WHAT'S NEXT.</div>
+                        <div class="text-[16px] sm:text-[32px] md:text-[48px] lg:text-[60px]">FOLLOW THE SIGNAL.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- social icons (bottom-left) -->
+        <div class="absolute left-[8%] bottom-[12%] sm:bottom-[20%] md:bottom-[16%] lg:bottom-[12%] z-10">
+            <div class="liquid-glass rounded-[0.5rem] sm:rounded-[1.25rem] flex flex-col overflow-hidden">
+                <button class="btn-cta flex items-center justify-center hover:bg-white/10 transition border-b border-white/10" aria-label="Mail">
+                    <i data-lucide="mail" class="w-[20px] h-[20px] text-cream"></i>
+                </button>
+                <button class="btn-cta flex items-center justify-center hover:bg-white/10 transition border-b border-white/10" aria-label="Twitter">
+                    <i data-lucide="twitter" class="w-[20px] h-[20px] text-cream"></i>
+                </button>
+                <button class="btn-cta flex items-center justify-center hover:bg-white/10 transition" aria-label="Github">
+                    <i data-lucide="github" class="w-[20px] h-[20px] text-cream"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── Lucide Icons Initialization ──────────────────────────────── -->
+    <script>
+        // Wait for DOM then initialize lucide icons
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+        });
+        // Also run after any dynamic content (just in case)
+        setTimeout(() => lucide.createIcons(), 100);
+    </script>
+
+</body>
+</html>
